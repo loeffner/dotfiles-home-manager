@@ -27,11 +27,14 @@ in
     # Zen Notes desktop app — trialing it on terra (GL-wrapped, see above).
     zennotes-desktop
     pkgs.darktable
+    # Plain package, not programs.discord: that module symlinks a read-only
+    # settings.json, which Discord (and nixpkgs' own update-disabling launch
+    # hook) replace with a regular file, blocking every switch. The nixpkgs
+    # wrapper already forces SKIP_HOST_UPDATE/SKIP_MODULE_UPDATE on launch.
+    pkgs.discord
     # geeqie (the culler) lives in ../desktop/geeqie.nix alongside its one-key
     # reject flow.
   ];
-
-  programs.discord.enable = true;
 
   programs.direnv.enable = true;
 
