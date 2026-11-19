@@ -32,7 +32,6 @@
         # Telescope deps
         ripgrep
         fd
-        sqlite
 
         # LSP servers
         lua-language-server
@@ -49,6 +48,11 @@
         cargo
         rustc
         clippy
+        # Test runner for neotest (plugins/test.lua): rustaceanvim switches to
+        # it when present. One process per test plus a JUnit report gives
+        # reliable per-test results; `cargo test --nocapture` interleaves
+        # parallel tests' panic output and drops failures.
+        cargo-nextest
 
         # Formatters
         stylua
@@ -94,7 +98,6 @@
         telescope-nvim
         telescope-fzf-native-nvim
         telescope-frecency-nvim
-        sqlite-lua
 
         # Git
         gitsigns-nvim
@@ -117,6 +120,11 @@
         nvim-nio # required by nvim-dap-ui
         nvim-dap-virtual-text
 
+        # Rust: rustaceanvim owns the rust-analyzer client; neotest runs tests
+        # (via rustaceanvim's adapter) and shows their results in the gutter.
+        rustaceanvim
+        neotest
+
         # Format
         conform-nvim
 
@@ -130,7 +138,6 @@
 
       initLua = ''
         vim.g.nix_rust = { rustc = "${pkgs.rustc}/bin/rustc", src = "${pkgs.rustPlatform.rustLibSrc}" }
-        vim.g.sqlite_clib_path = "${pkgs.sqlite.out}/lib/libsqlite3${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}"
         require("config.options")
         require("config.keymaps")
         require("config.autocmds")

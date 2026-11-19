@@ -11,6 +11,19 @@ dap.adapters.gdb = {
   type = "executable",
   command = "gdb",
   args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
+  -- lldb-style configs (rustaceanvim's test debugging, lldb launch.json files)
+  -- pass `env` as a list of "KEY=VALUE" strings; GDB only accepts a map.
+  enrich_config = function(config, on_config)
+    if vim.islist(config.env) and #config.env > 0 then
+      local env = {}
+      for _, kv in ipairs(config.env) do
+        local k, v = kv:match("^([^=]+)=(.*)$")
+        if k then env[k] = v end
+      end
+      config = vim.tbl_extend("force", config, { env = env })
+    end
+    on_config(config)
+  end,
 }
 
 -- ── Configurations ──────────────────────────────────────────────────────────

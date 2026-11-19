@@ -30,6 +30,7 @@ require("which-key").add({
   { "<leader>n", group = "notify" },
   { "<leader>r", group = "replace" },
   { "<leader>t", group = "toggle" },
+  { "<leader>T", group = "test" },
   { "<leader>w", group = "window" },
   { "<leader>y", group = "yank" },
 })

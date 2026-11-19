@@ -43,11 +43,13 @@ vim.lsp.config("lua_ls", {
   },
 })
 
+-- rust-analyzer is started by rustaceanvim (plugins/test.lua), not by
+-- vim.lsp.enable below; rustaceanvim merges this "rust-analyzer" config in.
 -- When the rustc on PATH is the fallback from default.nix (no project
 -- toolchain), point rust-analyzer at the std sources nixpkgs' rustc lacks.
 -- Any other toolchain finds its own rust-src through its sysroot.
 local nix_rust = vim.g.nix_rust
-vim.lsp.config("rust_analyzer", {
+vim.lsp.config("rust-analyzer", {
   cmd_env = (nix_rust and vim.fn.exepath("rustc") == nix_rust.rustc)
     and { RUST_SRC_PATH = nix_rust.src } or nil,
   settings = {
@@ -58,7 +60,7 @@ vim.lsp.config("rust_analyzer", {
 })
 
 -- Enable (auto-start when a matching filetype opens).
-vim.lsp.enable({ "clangd", "lua_ls", "nil_ls", "pyright", "rust_analyzer" })
+vim.lsp.enable({ "clangd", "lua_ls", "nil_ls", "pyright" })
 
 -- ---------------------------------------------------------------------------
 -- clangd inactive-region decoration.

@@ -96,7 +96,7 @@ vim.g.clipboard = {
 	},
 }
 
--- Sensible diagnostic display.
+-- Sensible diagnostic display. (<leader>tW in keymaps.lua toggles errors-only.)
 vim.diagnostic.config({
 	virtual_text = { prefix = "●" },
 	severity_sort = true,

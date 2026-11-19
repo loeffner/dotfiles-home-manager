@@ -71,6 +71,27 @@ map("n", "<leader>tw", function()
   vim.wo.list = not vim.wo.list
 end, { desc = "Toggle whitespace" })
 
+-- Errors only: hide warnings/info/hints from inline text, signs and
+-- underlines, and make ]d/[d skip them. Statusline counts and the Telescope
+-- diagnostics picker still list everything.
+local errors_only = false
+map("n", "<leader>tW", function()
+  errors_only = not errors_only
+  local severity = errors_only and { min = vim.diagnostic.severity.ERROR } or nil
+  local cfg = vim.diagnostic.config() or {}
+  local update = {}
+  for _, key in ipairs({ "virtual_text", "signs", "underline", "jump" }) do
+    local v = cfg[key]
+    if v ~= false then
+      v = type(v) == "table" and vim.deepcopy(v) or {}
+      v.severity = severity
+      update[key] = v
+    end
+  end
+  vim.diagnostic.config(update)
+  vim.notify(errors_only and "Warnings hidden (errors only)" or "Warnings shown")
+end, { desc = "Toggle warnings" })
+
 -- Toggle scroll/cursor bind across windows
 map("n", "<leader>wb", function()
   local on = vim.wo.scrollbind
