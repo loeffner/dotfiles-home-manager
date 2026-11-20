@@ -4,7 +4,7 @@
 // panel dismisses it. Four zones fade in together:
 //   • top-centre  — function-row media cluster (volume | playback)
 //   • left edge   — program launches, vertical strip (keycap + app glyph)
-//   • right edge  — the shell's popouts (control centre, mail, …), same strip
+//   • right edge  — the shell's popouts (control centre, …), same strip
 //   • bottom-centre — movement (HJKL) + window / workspace management
 // Only Super-prefixed binds appear, since the sheet is shown while Super is held.
 //
@@ -185,7 +185,6 @@ PanelWindow {
                 Repeater {
                     model: [
                         { key: "A", glyph: "󰒓" },   // control centre
-                        { key: "M", glyph: "󰇮" },   // mail
                         { key: "⇧N", glyph: "󰂚" },  // notifications
                         { key: "T", glyph: "󰃭" },   // calendar / clock
                         { key: "P", glyph: "󰓅" },   // processes

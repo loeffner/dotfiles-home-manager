@@ -27,7 +27,6 @@ ShellRoot {
         ConfirmPanel {}
         NotificationsPanel {}
         ClipboardPanel {}
-        MailPanel {}
         ProcessesPanel {}
         ClockPanel {}
         TrayMenuPanel {}
@@ -43,9 +42,9 @@ ShellRoot {
         console.log("TEST " + label + " open=" + (Popouts.current(Popouts.focusedScreen()) || "-") + " screen=" + Popouts.focusedScreen()?.name);
     }
 
-    Timer { running: true; interval: 1500; onTriggered: shell.ipc(["popouts", "toggle", "mail"]) }
-    Timer { running: true; interval: 2500; onTriggered: shell.state("after toggle mail") }
-    Snap { name: "1-mail"; delay: 2400; region: "1100,0 1240x700" }
+    Timer { running: true; interval: 1500; onTriggered: shell.ipc(["popouts", "toggle", "notifications"]) }
+    Timer { running: true; interval: 2500; onTriggered: shell.state("after toggle notifications") }
+    Snap { name: "1-notifications"; delay: 2400; region: "1100,0 1240x700" }
     Timer { running: true; interval: 2700; onTriggered: shell.ipc(["popouts", "toggle", "control"]) }
     Timer { running: true; interval: 3700; onTriggered: shell.state("after toggle control (switch)") }
     Snap { name: "2-control"; delay: 3600; region: "2400,0 1040x800" }

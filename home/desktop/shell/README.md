@@ -51,12 +51,8 @@ Imports use the `qs.*` module root: `import qs.services`, `import qs.components`
 
 - IPC: `qs ipc call cheatsheet open|close|toggle` (niri/super-cheatsheet-watch.py,
   Mod+/), `qs ipc call cameraImport start|filing|progress|finish|fail`
-  (camera-import), `qs ipc call mail refresh` (the notmuch post-new hook,
-  home/mail.nix), and `qs ipc call popouts toggle <id>` / `close` (the niri
-  popout binds, niri/binds.nix: Mod+A/M/T/P/X, Mod+Shift+N).
-- Mail reads the notmuch index of `~/Maildir` (`folder:outlook/Inbox`) through
-  `scripts/mail.sh` (needs notmuch, jq, w3m — installed by home/mail.nix), and
-  starts `mbsync.service` (systemd user unit) to sync.
+  (camera-import), and `qs ipc call popouts toggle <id>` / `close` (the niri
+  popout binds, niri/binds.nix: Mod+A/T/P/X, Mod+Shift+N).
 - `swaylock-themed` (niri/default.nix) reads `.accent` from settings.json and
   maps it through palette.json.
 - `shell-restart` (Mod+Shift+R) restarts the `quickshell` process.
@@ -72,8 +68,7 @@ dev/compare <scene-a> <scene-b>
 `dev/scenes/<scene>.qml` as the entry point, so a scene can build any part of
 the shell and drive it (`Popouts.open(...)`, service calls, `qs ipc`). By
 default `HOME` is a throwaway copy of your real quickshell state and cliphist
-db, so tests never write real state; the mail service then serves
-`dev/mail-mock.json` instead of notmuch (`QS_MAIL_MOCK=1`). `--private-bus` runs under
+db, so tests never write real state. `--private-bus` runs under
 `dbus-run-session` (to own the notification server while the real bar holds
 it); `--old` runs the scene against the previous shell (`../quickshell`) for
 side-by-side checks. Scenes take screenshots with `Snap` (grim) into the
@@ -84,12 +79,10 @@ Scenes: `kit` (all components), `settings` (migration + reload), `services`
 (+ `services-old`), `island` (morph open / switch / close), `bar` (+ `bar-old`,
 pixel-identical), `minimap` (4x-inspectable snap), `panels` (+ `panels-old`), `control` (sections, scanning,
 real Escape via wtype — set `QS_DEV_WTYPE`), `notify` (daemon, rules, updates,
-bursts; needs `--private-bus`), `clip` (pins), `fans` (write-hold logic, no hardware writes), `misc` (settings view, confirm
+bursts; needs `--private-bus`), `clip` (pins), `misc` (settings view, confirm
 morph, tray menu, clock, cheatsheet + cameraImport IPC), `osd` (volume OSD:
 placement under the pill, hide delay, suppressed while a panel is open), `frames` (island
-render timing per panel, `PANEL=<id>`), `mail` (conversations: list, folded history,
-quoted text, filter + empty state, archive/delete on the mock
-inbox; `--real-home` for your real index), `popouts` (keyboard toggles via IPC +
+render timing per panel, `PANEL=<id>`), `popouts` (keyboard toggles via IPC +
 the cheatsheet's popout strip), `keys` (every popout's shortcuts and "?" sheet
 with real key events via wtype — the island must keep the keyboard, so don't
 type or click while it runs), `full` (load check).

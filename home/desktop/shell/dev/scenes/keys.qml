@@ -31,7 +31,6 @@ ShellRoot {
         ConfirmPanel {}
         NotificationsPanel { id: notifs }
         ClipboardPanel { id: clip }
-        MailPanel { id: mail }
         ProcessesPanel { id: procs }
         ClockPanel { id: clock }
         TrayMenuPanel {}
@@ -114,21 +113,6 @@ ShellRoot {
         () => { shell.check("clock: ? opens the sheet", clock.help); shell.shot("clock-sheet", "1200,0 1040x560"); },
         () => shell.type(["-k", "Escape"]),
         () => shell.check("clock: Esc closes the sheet, not the panel", !clock.help && shell.isOpen("clock")),
-
-        // Mail: Tab, "/" then Ctrl+J, sheet.
-        () => shell.open("mail"),
-        () => shell.type(["-k", "Tab"]),
-        () => { shell.check("mail: Tab → Unread", mail.filter === 1); shell.type(["-M", "shift", "-k", "Tab", "-m", "shift"]); },
-        () => { shell.check("mail: ⇧Tab → All", mail.filter === 0); shell.type(["/"]); },
-        () => shell.ctrl("j"),
-        () => { shell.check("mail: Ctrl+J moves while typing", mail.kbNav); shell.type(["-k", "Escape"]); },
-        () => { shell.check("mail: Esc leaves the empty search, popout stays", !mail.searchField.editing && shell.isOpen("mail")); shell.type(["?"]); },
-        () => { shell.check("mail: ? opens the sheet", mail.help); shell.shot("mail-sheet", "1100,0 1240x800"); },
-        () => shell.type(["j"]),
-        () => shell.check("mail: any key closes the sheet", !mail.help),
-        () => mail.openThread(Mail.threads[0].id),
-        () => shell.type(["/"]),
-        () => { shell.check("mail: / in a conversation → back to the inbox, into its search", mail.readingId === "" && mail.searchField.editing && shell.isOpen("mail")); shell.type(["-k", "Escape"]); },
         () => Qt.exit(0)
     ]
     property int step: 0

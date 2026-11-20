@@ -1,7 +1,7 @@
 // Processes panel ("processes"): host / distro / CPU / GPU info beside CPU,
-// Memory and GPU gauges (inner ring = temperature); clicking the CPU gauge
-// reveals fan control. Below: All / Mine / System filter, search and a sortable,
-// killable process list. Click a row (or select it with j/k, then Enter) to copy
+// Memory and GPU gauges (inner ring = temperature). Below: All / Mine / System
+// filter, search and a sortable, killable process list. Click a row (or select
+// it with j/k, then Enter) to copy
 // its PID. The list keeps its rows (and scroll position) across refreshes and
 // freezes while the pointer is over it or a row is selected, so rows don't
 // shuffle out from under the cursor. Keys: IslandPanel's rules.
@@ -41,8 +41,7 @@ IslandPanel {
                 [["j", "k"], "Move down / up"],
                 [["Enter", "Space"], "Copy its PID"],
                 [["d", "Del"], "Kill it"],
-                [["s"], "Sort by CPU / memory"],
-                [["f"], "Fan control"]
+                [["s"], "Sort by CPU / memory"]
             ]
         }
     ]
@@ -81,9 +80,6 @@ IslandPanel {
             return true;
         case Qt.Key_S:
             sortKey = 1 - sortKey;
-            return true;
-        case Qt.Key_F:
-            Fans.expanded = !Fans.expanded;
             return true;
         }
         return false;
@@ -177,14 +173,9 @@ IslandPanel {
             value2: SystemStats.cpuTemp > 0 ? Math.min(1, SystemStats.cpuTemp / 100) : -1
             big: Math.round(SystemStats.cpu * 100) + "%"
             small: SystemStats.cpuTemp > 0 ? Math.round(SystemStats.cpuTemp) + "°C" : ""
-            caption: Fans.expanded ? "Fans ▴" : "CPU"
+            caption: "CPU"
             arcColor: SystemStats.cpu > 0.85 ? Theme.urgent : Theme.primary
             arcColor2: SystemStats.cpuTemp > 85 ? Theme.urgent : Theme.warn
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Fans.expanded = !Fans.expanded
-            }
         }
         CircleGauge {
             diameter: 92
@@ -204,55 +195,6 @@ IslandPanel {
             caption: "GPU"
             arcColor: SystemStats.gpuUsage > 0.85 ? Theme.urgent : Theme.primary
             arcColor2: SystemStats.gpuTemp > 85 ? Theme.urgent : Theme.warn
-        }
-    }
-
-    // Fan control (revealed by the CPU gauge).
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: Fans.expanded
-        spacing: Theme.gap
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.gap
-            MIcon { text: "mode_fan"; size: 18; color: Theme.primary }
-            MText { text: "Fan control"; font.bold: true; Layout.fillWidth: true }
-        }
-        MText {
-            visible: !Fans.available
-            Layout.fillWidth: true
-            text: "No controllable fans detected — load the nct6775 module and the PWM udev rule."
-            muted: true
-            sizeDelta: -2
-            wrapMode: Text.WordWrap
-        }
-        Repeater {
-            // Kept in place across polls, so a slider being dragged isn't rebuilt.
-            model: ScriptModel {
-                objectProp: "idx"
-                values: Fans.fans
-            }
-            delegate: RowLayout {
-                id: fan
-                required property var modelData
-                required property int index
-                Layout.fillWidth: true
-                spacing: Theme.gap
-                MText { text: "Fan " + (fan.index + 1); Layout.preferredWidth: 44 }
-                MText { text: fan.modelData.rpm + " rpm"; muted: true; sizeDelta: -2; Layout.preferredWidth: 66 }
-                MSlider {
-                    Layout.fillWidth: true
-                    value: fan.modelData.pct / 100
-                    onMoved: v => Fans.setPct(fan.modelData.idx, v * 100)
-                }
-                MButton {
-                    Layout.preferredWidth: 68
-                    label: fan.modelData.manual ? "Manual" : "Auto"
-                    filled: fan.modelData.manual
-                    onClicked: Fans.setManual(fan.modelData.idx, !fan.modelData.manual)
-                }
-            }
         }
     }
 

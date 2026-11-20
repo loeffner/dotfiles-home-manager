@@ -37,7 +37,6 @@
       // Quickshell popouts on the focused monitor (pressing again closes).
       // Mod+A like Windows' Win+A; notifications on Shift+N (Mod+N = zennotes).
       Mod+A       { spawn "qs" "ipc" "call" "popouts" "toggle" "control"; }
-      Mod+M       { spawn "qs" "ipc" "call" "popouts" "toggle" "mail"; }
       Mod+Shift+N { spawn "qs" "ipc" "call" "popouts" "toggle" "notifications"; }
       Mod+T       { spawn "qs" "ipc" "call" "popouts" "toggle" "clock"; }
       Mod+P       { spawn "qs" "ipc" "call" "popouts" "toggle" "processes"; }
