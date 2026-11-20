@@ -112,9 +112,9 @@
 
   spawn-at-startup "${pkgs.swaybg}/bin/swaybg" "-i" "${config.home.homeDirectory}/Pictures/earth.png" "-m" "fill"
 
-  // Quickshell desktop shell (the hand-written config in ../shell).
+  // The desktop shell (mushell, github:loeffner/mushell).
   // Restart it at runtime with Mod+Shift+R (see binds.nix).
-  spawn-at-startup "${pkgs.quickshell}/bin/qs"
+  spawn-at-startup "${config.programs.mushell.package}/bin/qs"
 
   // Hold-Super cheatsheet watcher (evdev -> qs ipc). Wrapped in a restart loop
   // so a transient device hiccup (suspend/unplug) re-enumerates keyboards.

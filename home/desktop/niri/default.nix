@@ -1,7 +1,8 @@
 # niri compositor — hand-written KDL config (no home-manager module needed).
 # Split by concern: ./settings.nix (input/layout/env/autostart) and ./binds.nix
-# (keybinds) are assembled into config.kdl below; ./clipboard.nix installs the
-# clipboard-history tools the shell's clipboard panel uses. Reference:
+# (keybinds) are assembled into config.kdl below. The desktop shell is mushell
+# (programs.mushell in ../default.nix), which also brings the clipboard-history
+# tools its clipboard panel uses. Reference:
 # https://github.com/YaLTeR/niri/wiki/Configuration:-Overview
 {
   config,
@@ -10,6 +11,8 @@
   ...
 }:
 let
+  shell = config.programs.mushell;
+
   # Restart the Quickshell bar in place (Mod+Shift+R). nixpkgs wraps the
   # launcher, so the process (comm) name is .quickshell-wra — match by
   # substring, NOT -x. Comm-only (no -f) so the cheatsheet watcher (a python3
@@ -23,15 +26,14 @@ let
     text = ''
       pkill quickshell || true
       sleep 0.3
-      exec ${pkgs.quickshell}/bin/qs
+      exec ${shell.package}/bin/qs
     '';
   };
 
-  # Hold-Super cheatsheet watcher: a read-only evdev reader (python-evdev) that
-  # opens/closes the Quickshell cheatsheet over IPC. Reads the keyboard via a
-  # scoped `uaccess` udev rule (NOT the `input` group) — see CLAUDE.md.
-  superCheatWatch = pkgs.python3.withPackages (ps: [ ps.evdev ]);
-  superCheatWatchCmd = "${superCheatWatch}/bin/python3 ${./super-cheatsheet-watch.py} ${pkgs.quickshell}/bin/qs";
+  # Hold-Super cheatsheet watcher (mushell's, a read-only evdev reader that
+  # drives the cheatsheet over qs IPC). Reads the keyboard via a scoped
+  # `uaccess` udev rule (NOT the `input` group) — see CLAUDE.md.
+  superCheatWatchCmd = "${shell.cheatsheetWatcher}/bin/mushell-cheatsheet-watch";
 
   # Clipboard-history store filter, run by `wl-paste --watch` on every clipboard
   # change (content on stdin). Entries a password manager marks sensitive
@@ -56,12 +58,12 @@ let
   # persists the accent name in $XDG_STATE_HOME/quickshell/settings.json
   # (services/Settings.qml, runtime-switchable in the Control Center); map it to
   # its hex — the table is generated from the shell's palette
-  # (../shell/config/palette.json, the single palette source) — and override
+  # (mushell's config/palette.json, the single palette source) — and override
   # the ring colors of the static swaylock config (../default.nix,
   # programs.swaylock — blur, clock and the contrast colors all come from
   # there). All lock triggers (Mod+Escape, control-center button, swayidle
   # timeout, before-sleep) go through this wrapper.
-  palette = builtins.fromJSON (builtins.readFile ../shell/config/palette.json);
+  palette = shell.palette;
   accentCases = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (name: hex: "  ${name}) accent=${lib.removePrefix "#" hex} ;;") palette.accents
   );
@@ -107,8 +109,6 @@ let
   };
 in
 {
-  imports = [ ./clipboard.nix ];
-
   # niri has no built-in XWayland (unlike Hyprland). X11-only apps — chiefly
   # Steam (Valve's CEF client has no usable Wayland backend) — won't launch
   # without an X server. xwayland-satellite provides one; see settings.nix's

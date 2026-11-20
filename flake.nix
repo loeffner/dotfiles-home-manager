@@ -7,6 +7,12 @@
     # Pinned to our nixpkgs to share the closure and avoid drift.
     zennotes.url = "github:ZenNotes/zennotes";
     zennotes.inputs.nixpkgs.follows = "nixpkgs";
+    # mushell — the Quickshell desktop shell (terra only, via home/desktop).
+    # Only home/desktop touches it, so flakes that reuse homeManagerModules.common
+    # never evaluate (or need) it; they can drop it with
+    # `inputs.dotfiles.inputs.mushell.follows = "";`.
+    mushell.url = "github:loeffner/mushell";
+    mushell.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -15,6 +21,7 @@
       nixpkgs,
       home-manager,
       zennotes,
+      mushell,
     }:
     let
       lib = nixpkgs.lib;
@@ -35,7 +42,7 @@
         system: hostModule:
         home-manager.lib.homeManagerConfiguration {
           pkgs = pkgsFor system;
-          extraSpecialArgs = { inherit zennotes; };
+          extraSpecialArgs = { inherit zennotes mushell; };
           modules = [
             ./home/common.nix
             hostModule

@@ -80,10 +80,10 @@ from `common.nix`. zsh `initContent` is assembled with
 Imported by hosts that run the **niri** desktop (currently `terra`).
 Contains: niri config (hand-written KDL, split by concern across `niri/` —
 `default.nix` assembles `settings.nix` + `binds.nix` into `config.kdl`, plus
-`clipboard.nix` and the packaged helper scripts: shell-restart, run-or-raise,
+the packaged helper scripts: shell-restart, run-or-raise,
 the filtered cliphist store, swaylock-themed — the lock
-wrapper that injects the bar's current accent), a Quickshell desktop shell
-(hand-written QML, `shell/`), Wofi (app launcher, `wofi.nix`), Kitty
+wrapper that injects the bar's current accent), the mushell desktop shell (a flake input,
+see below), Wofi (app launcher, `wofi.nix`), Kitty
 (terminal), swaylock (screen lock — Mod+Escape / control-center button / idle
 timeout / before-sleep; carries `swaylock-auto-submit.patch` for unlocking
 without pressing Enter; needs `security.pam.services.swaylock = { };` plus
@@ -94,55 +94,32 @@ user password),
 cursor theme, and the
 swaybg wallpaper + swayidle autostarts. All styled with Gruvbox dark.
 
-The **Quickshell shell** (`home/desktop/shell/`) is a from-scratch QML config
-deployed verbatim via `xdg.configFile."quickshell"` (recursive, minus `dev/`) and
-autostarted from niri (`spawn-at-startup "qs"`). **Read `shell/README.md` before
-changing it** — layout (`config/ services/ components/ island/ panels/ bar/
-overlays/ scripts/`, `qs.*` imports), house rules, external contracts, and the
-`dev/` test harness (`dev/run <scene>` renders scenes against the real modules
-with a throwaway HOME; `--old` runs them against the previous tree for
-side-by-side checks). `config/palette.json` is the single colour source (Nix reads
-it for swaylock-themed); popouts are panels hosted by one morphing "island"
-window per screen; state persists under `~/.local/state/quickshell/`. The
-previous tree `home/desktop/quickshell/` is no longer deployed and only kept for
-`dev/run --old` comparisons until it's deleted. Quickshell live-reloads on QML
-edits.
+The **desktop shell is mushell** — its own repo and flake
+(`github:loeffner/mushell`, checkout at `~/proj/mushell`, input `mushell`).
+`home/desktop/default.nix` imports `mushell.homeManagerModules.default` and sets
+`programs.mushell.enable`; the module deploys the QML tree to
+`~/.config/quickshell` and installs what the shell runs (quickshell, dgop,
+cliphist, wtype, the icon font, …). This repo keeps only the glue in `niri/`:
+it spawns `${programs.mushell.package}/bin/qs` and the hold-Super cheatsheet
+watcher (`programs.mushell.cheatsheetWatcher`, autostarted in a restart loop in
+`settings.nix`), binds the popouts over `qs ipc`, and builds `swaylock-themed`
+from `programs.mushell.palette`. Shell changes happen in mushell (read its
+README); pick them up with `nix flake update mushell`, or test a local checkout
+with `--override-input mushell ~/proj/mushell`. Only `home/desktop` touches the
+input, so flakes reusing `homeManagerModules.common` never evaluate it (they can
+drop it with `inputs.dotfiles.inputs.mushell.follows = "";`).
 
-The **hold-Super cheatsheet** (`shell/overlays/KeybindSheet.qml`, state +
-IPC in `shell/services/Cheatsheet.qml`) is a pictographic keybind overlay
-shown while Super is held. niri can't bind on modifier-hold or key-release, so a
-small read-only evdev watcher (`super-cheatsheet-watch.py`, python-evdev,
-autostarted from niri, defined in `niri/settings.nix`) drives it over Quickshell IPC
-(`qs ipc call cheatsheet open/close`). The watcher only *observes* Super, never
-remaps it, so Super+X binds keep working, and it only opens devices it already has
-access to (skipping the rest).
-
-**Device access (NixOS-side, not this repo): a scoped `uaccess` udev rule — NOT the
-`input` group.** The `input` group grants rw to *every* input device (including the
-YubiKey's keystrokes and event injection) and is too broad. Instead, give only the
-real keyboard a per-session ACL for the active local user via `uaccess`. On `terra`
-that keyboard is the AKKO (USB `0c45:7638`); the YubiKey (`1050:0407`) is
-deliberately left out. Add to terra's NixOS config a rule ordered before
-`73-seat-late.rules`:
-
-    services.udev.packages = [
-      (pkgs.writeTextDir "etc/udev/rules.d/70-uaccess-akko-kbd.rules" ''
-        ACTION=="remove", GOTO="akko_uaccess_end"
-        SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="7638", TAG+="uaccess"
-        LABEL="akko_uaccess_end"
-      '')
-    ];
-
-Until that lands, the watcher backs off harmlessly and only the `Mod+/` tap toggle
-works. (The gold-standard alternative is logind `TakeDevice` — a revocable fd, no
-system change at all — but it needs real session/D-Bus handling in the watcher;
-the scoped `uaccess` rule is the pragmatic secure choice.)
+The cheatsheet watcher reads the keyboard through a **scoped `uaccess` udev rule
+for the AKKO (`0c45:7638`) in terra's NixOS config (`~/terra`) — NOT the `input`
+group**, which grants rw to every input device (the YubiKey's keystrokes, event
+injection). Without the rule the watcher backs off harmlessly and only the
+`Mod+/` toggle works.
 
 Convention: use the home-manager module for an app where the module works well
 (type-checked options, themes). Fall back to `xdg.configFile` with a
 hand-written config only where the module is broken or limiting. Current
-exceptions deployed verbatim via `xdg.configFile`: the niri KDL
-(`niri/config.kdl`) and the Quickshell QML tree.
+exception deployed verbatim via `xdg.configFile`: the niri KDL
+(`niri/config.kdl`).
 
 ### Neovim (`home/vim`)
 

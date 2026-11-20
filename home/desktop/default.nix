@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  mushell,
   ...
 }:
 # Desktop environment: Niri#
@@ -10,6 +11,7 @@
 # audio, fonts, the dock, the terminal+launcher binaries) lives in NixOS
 {
   imports = [
+    mushell.homeManagerModules.default
     ./niri
     ./wofi.nix
     ./camera-import.nix
@@ -103,34 +105,15 @@
 
   # Extra desktop GUI tools.
   home.packages = with pkgs; [
-    networkmanagerapplet # nm-connection-editor — the bar's "advanced" net escape hatch
     swaybg
     libnotify # notify-send — emit notifications (testing the bar's notif server)
     playerctl # MPRIS control for the media function-key binds (niri.nix)
-    quickshell # QtQuick desktop-shell toolkit; runs the bar in ./quickshell
-    material-symbols # Material Symbols Rounded — icon font for the bar cluster
-    libcanberra-gtk3 # canberra-gtk-play — notification sound effects (Sound.qml)
-    sound-theme-freedesktop # the freedesktop sound theme canberra plays from
-    dux-gop # system-metrics helper; backs SystemStats / the Processes panel
   ];
 
-  # The shell's state holds notification history, so message contents: this
-  # user only. The directory, as files in it get rewritten.
-  home.activation.quickshellStatePrivate = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run install -d -m 700 "${config.xdg.stateHome}/quickshell"
-  '';
-
-  # Quickshell desktop shell (hand-written QML, see ./shell and its README).
-  # Static QML, so the tree is symlinked verbatim — minus the dev/ harness,
-  # which runs from the repo. Autostarted from niri (see niri/settings.nix).
-  # NOTE: new files here must be `git add`-ed before the flake will see them.
-  xdg.configFile."quickshell" = {
-    source = lib.cleanSourceWith {
-      src = ./shell;
-      filter = path: _type: baseNameOf path != "dev";
-    };
-    recursive = true;
-  };
+  # The desktop shell (github:loeffner/mushell): deploys the QML tree to
+  # ~/.config/quickshell and installs what it shells out to. niri spawns it and
+  # its hold-Super cheatsheet watcher (niri/settings.nix).
+  programs.mushell.enable = true;
 
   # Screen locker (ext-session-lock, works on niri). swaylock-effects rather
   # than vanilla swaylock: plain swaylock draws NOTHING at idle (just the flat
