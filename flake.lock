@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793757180,
-        "narHash": "sha256-gyV7AtCwLnOImcrfSETP4J3Ie96bz19DY47B7m7Y3HM=",
+        "lastModified": 1795748630,
+        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b787c48e2ec57a9d098f5c2721882a3bc1e16f97",
+        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
         "type": "github"
       },
       "original": {
@@ -20,13 +20,33 @@
         "type": "github"
       }
     },
+    "mushell": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795184774,
+        "narHash": "sha256-ljeQIIP+G+R2yQpERW5ynU8Lzgze7ntFnpEBO97SkPQ=",
+        "ref": "refs/heads/main",
+        "rev": "b0bcd70dff34efec6a297183a3eda93e372e3e1f",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://github.com/loeffner/mushell.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/loeffner/mushell.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1793726008,
-        "narHash": "sha256-jQp1wKvbwWdLBASTXkSi/VYmDJ5AbBi1WvcMt9HWJC8=",
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1d060086d60cb76a40cf37109f979d88a5bd6396",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
         "type": "github"
       },
       "original": {
@@ -39,6 +59,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "mushell": "mushell",
         "nixpkgs": "nixpkgs",
         "zennotes": "zennotes"
       }
@@ -50,11 +71,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793738012,
-        "narHash": "sha256-qsqKdXy1K8GVuAGZV/Vs5s+OfVyQrOmF4oOgcSb7ZLY=",
+        "lastModified": 1795623753,
+        "narHash": "sha256-eK0r/+aCXeJFa3G3CbdiJ639cI4654b8P1Bn3TIhuKQ=",
         "owner": "ZenNotes",
         "repo": "zennotes",
-        "rev": "c05a8650fe6363be10b694c8fa7f138016cbd642",
+        "rev": "bc3f57fca19eb6e1da696f5e369813dd8b883748",
         "type": "github"
       },
       "original": {
