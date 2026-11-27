@@ -79,7 +79,32 @@
           # Autostart zellij. Use `zellij` (not `exec`) so that if it crashes
           # the shell — and therefore the terminal window — stays open. On a
           # clean exit, close the shell so the window closes along with it.
-          zellij && exit
+          #
+          # Sessions get a random bird name instead of zellij's built-in
+          # adjective-noun one. Names already in use (live or exited sessions)
+          # are skipped; once every bird is taken, fall back to bird-<n>.
+          () {
+            local -a birds=(
+              albatross bittern bluejay bunting buzzard cardinal chickadee
+              condor cormorant crane crow cuckoo curlew dipper dove egret
+              falcon finch flamingo gannet godwit goldfinch goshawk grebe
+              heron hoopoe ibis jackdaw kestrel kingfisher kite kiwi lapwing
+              lark magpie merlin nightjar nuthatch oriole osprey owl
+              parakeet pelican penguin petrel pheasant plover puffin quail
+              raven redstart robin rook sandpiper shrike siskin skylark
+              sparrow starling stork swallow swift tern thrush toucan
+              warbler waxwing woodpecker wren
+            )
+            local -a taken=(''${(f)"$(zellij list-sessions -s 2>/dev/null)"})
+            local -a free=(''${birds:|taken})
+            local name
+            if (( $#free )); then
+              name=''${free[RANDOM % $#free + 1]}
+            else
+              name=bird-$RANDOM
+            fi
+            zellij -s "$name" && exit
+          }
         fi
       '')
     ];
