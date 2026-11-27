@@ -11,7 +11,7 @@
     # Only home/desktop touches it, so flakes that reuse homeManagerModules.common
     # never evaluate (or need) it; they can drop it with
     # `inputs.dotfiles.inputs.mushell.follows = "";`.
-    mushell.url = "github:loeffner/mushell";
+    mushell.url = "git+https://github.com/loeffner/mushell.git";
     mushell.inputs.nixpkgs.follows = "nixpkgs";
   };
 
