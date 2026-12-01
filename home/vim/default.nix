@@ -21,8 +21,8 @@
       withPython3 = false;
 
       extraPackages = with pkgs; [
-        # Build / parser tools
-        tree-sitter
+        # C toolchain: `cc` links build scripts and proc-macros for the
+        # fallback cargo below. (Treesitter parsers come prebuilt from nix.)
         gcc
 
         # Debugger backend for nvim-dap (GDB >= 14 speaks DAP natively via
@@ -57,7 +57,6 @@
         # Formatters
         stylua
         nixfmt
-        black
         ruff
         prettierd
         rustfmt
@@ -149,10 +148,7 @@
     #
     # Main-branch nvim-treesitter (the rewrite shipped in current nixpkgs) does
     # NOT compile parsers; its `withPlugins` output contains only queries under
-    # `runtime/queries/`. So we source the compiled `<lang>.so` files from
-    # `pkgs.tree-sitter.withPlugins` instead. Queries come from the
-    # `nvim-treesitter` plugin already on runtimepath.
-    # Treesitter parsers — sourced from nvim-treesitter's *own* pinned grammars
+    # `runtime/queries/`. So the parsers are sourced from nvim-treesitter's *own* pinned grammars
     # (`passthru.builtGrammars`). Using these (instead of `pkgs.tree-sitter`'s
     # independently-versioned grammars) guarantees the parsers match the
     # queries the plugin ships with — no `Invalid field name "operator"` style

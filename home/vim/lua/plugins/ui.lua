@@ -3,11 +3,7 @@
 require("colorful-winsep").setup({
   border    = "rounded",
   highlight = "#fabd2f", -- gruvbox bright yellow
-  excluded_ft = {
-    "TelescopePrompt",
-    "lazy",
-    "mason",
-  },
+  excluded_ft = { "TelescopePrompt" },
 })
 
 -- Statusline — explicit gruvbox theme so the bar uses warm tones regardless
@@ -41,56 +37,45 @@ require("todo-comments").setup({
   signs = false,
 })
 
--- Scrollbar — gitsigns marks + search-result marks. Default behavior, no
--- custom line-number overlay.
-local scrollbar = require("scrollbar")
-scrollbar.setup({
-  show = true,
+-- Scrollbar (nvim-scrollbar v2) — gitsigns + diagnostic + search marks.
+-- cursor, diagnostic and search providers are on by default; search reads
+-- the native / and ? search itself (no hlslens hookup needed).
+local function fg(color) return { highlight = { fg = color } } end
+require("scrollbar").setup({
   set_highlights = true,
-  handle = {
-    text = " ",
-    color = "#3c3836", -- gruvbox bg1
-    blend = 100,
-    hide_if_all_visible = true,
-  },
   marks = {
-    Search    = { color = "#CCA700" }, -- editorWarning / find match
-    Error     = { color = "#F14C4C" }, -- editorError
-    Warn      = { color = "#CCA700" }, -- editorWarning
-    Info      = { color = "#3794FF" }, -- editorInfo
-    Hint      = { color = "#B5CEA8" }, -- numbers / hint green
-    Misc      = { color = "#C586C0" }, -- keyword violet
-    GitAdd    = { color = "#81B88B" }, -- gitDecoration.addedResource
-    GitChange = { color = "#E2C08D" }, -- gitDecoration.modifiedResource
-    GitDelete = { color = "#F48771" }, -- gitDecoration.deletedResource
+    Search    = fg("#CCA700"), -- editorWarning / find match
+    Error     = fg("#F14C4C"), -- editorError
+    Warn      = fg("#CCA700"), -- editorWarning
+    Info      = fg("#3794FF"), -- editorInfo
+    Hint      = fg("#B5CEA8"), -- numbers / hint green
+    Misc      = fg("#C586C0"), -- keyword violet
+    GitAdd    = fg("#81B88B"), -- gitDecoration.addedResource
+    GitChange = fg("#E2C08D"), -- gitDecoration.modifiedResource
+    GitDelete = fg("#F48771"), -- gitDecoration.deletedResource
   },
-  excluded_buftypes = { "terminal" },
-  excluded_filetypes = {
-    "prompt", "TelescopePrompt", "neo-tree", "dashboard", "lazy", "noice", "notify",
+  -- Keyed tables add to the plugin's defaults (a list would replace them).
+  exclude = {
+    buftypes = { terminal = true },
+    filetypes = {
+      prompt = true, TelescopePrompt = true, ["neo-tree"] = true,
+      noice = true, notify = true,
+    },
   },
-  handlers = {
-    cursor     = true,
-    diagnostic = true,
-    gitsigns   = true,
-    handle     = true,
-    search     = true,
+  providers = { gitsigns = true },
+  scrollbar = {
+    show = true,
+    thumb = {
+      text = " ",
+      highlight = { bg = "#3c3836" }, -- gruvbox bg1
+      blend = 100,
+      hide_if_all_visible = true,
+    },
   },
 })
 
--- Search-result marks require this companion plugin to feed scrollbar the
--- match positions; it ships as part of `nvim-scrollbar` itself.
-pcall(function()
-  require("scrollbar.handlers.search").setup({})
-end)
-
--- hlslens: shows "[1/12]" virtual text next to the current search match
--- and integrates with nvim-scrollbar's search handler above so every match
--- gets a tick in the scrollbar gutter.
-require("hlslens").setup({
-  build_position_cb = function(plist, _, _, _)
-    require("scrollbar.handlers.search").handler.show(plist.start_pos)
-  end,
-})
+-- hlslens: shows "[1/12]" virtual text next to the current search match.
+require("hlslens").setup({})
 
 local function lens_map(lhs, cmd)
   vim.keymap.set("n", lhs, cmd, { silent = true, noremap = true })

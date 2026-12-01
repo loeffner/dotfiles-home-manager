@@ -70,16 +70,6 @@ opt.mouse = "a"
 -- name. Powers <C-]>/g] built-ins and the Telescope tags pickers below.
 opt.tags = ".tags;,tags;"
 
--- Filetype mappings
-vim.filetype.add({
-	extension = {
-		hpp = "cpp",
-		hxx = "cpp",
-		hh = "cpp",
-		ipp = "cpp",
-	},
-})
-
 -- Clipboard: use system clipboard, with OSC 52 for SSH sessions.
 opt.clipboard = "unnamedplus"
 

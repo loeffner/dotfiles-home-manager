@@ -4,7 +4,7 @@ require("conform").setup({
     nix      = { "nixfmt" },
     c        = { "clang_format" },
     cpp      = { "clang_format" },
-    python   = { "ruff_format", "black", stop_after_first = true },
+    python   = { "ruff_format" },
     rust     = { "rustfmt" },
     json     = { "prettierd" },
     yaml     = { "prettierd" },
@@ -13,5 +13,5 @@ require("conform").setup({
 })
 
 vim.keymap.set({ "n", "v" }, "<leader>cf", function()
-  require("conform").format({ async = true, lsp_fallback = true })
+  require("conform").format({ async = true, lsp_format = "fallback" })
 end, { desc = "Format" })

@@ -1,7 +1,7 @@
 -- nvim-treesitter is on the "main" (rewrite) branch in current nixpkgs.
--- We do NOT call configs.setup{}; instead we register language aliases and
--- start the parser per-buffer (see config/autocmds.lua).
-vim.treesitter.language.register("cpp", { "cpp", "hpp", "hxx", "hh", "ipp" })
+-- We do NOT call configs.setup{}; instead we start the parser per-buffer
+-- (see config/autocmds.lua). C++ headers (.hpp/.hxx/.hh/.ipp) already get
+-- filetype `cpp` from Neovim itself.
 
 -- Folding via treesitter when available.
 vim.opt.foldmethod = "expr"

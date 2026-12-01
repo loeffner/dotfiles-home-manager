@@ -37,7 +37,7 @@ This *was* a problem when parsers came from `pkgs.tree-sitter-grammars`
 (versioned independently of nvim-treesitter), but it's avoided in the
 current setup by sourcing parsers from
 `vimPlugins.nvim-treesitter.passthru.builtGrammars` — see the section
-above. Documented here for posterity in case the strategy changes.
+below. Documented here for posterity in case the strategy changes.
 
 The symptom was a runtime error from the highlighter, e.g.:
 
@@ -61,16 +61,13 @@ expose. Surgical alternatives if it ever resurfaces:
 #    `$out/parser` ELF that we rename to `<lang>.so`.
 xdg.configFile."nvim/parser".source =
   let
-    tsParsers = with pkgs.vimPlugins.nvim-treesitter.passthru.builtGrammars; [
-      { name = "cpp";    drv = cpp; }
-      { name = "lua";    drv = lua; }
-      # ...
-    ];
+    grammars = pkgs.vimPlugins.nvim-treesitter.passthru.builtGrammars;
+    tsParsers = [ "c" "cpp" "lua" ... ]; # add a language here
   in
-  pkgs.runCommand "nvim-ts-parsers" {} ''
+  pkgs.runCommand "nvim-ts-parsers" { } ''
     mkdir -p $out
     ${lib.concatMapStringsSep "\n"
-      (p: "ln -s ${p.drv}/parser $out/${p.name}.so") tsParsers}
+      (name: "ln -s ${grammars.${name}}/parser $out/${name}.so") tsParsers}
   '';
 
 # 2. Bridge the queries path mismatch.
@@ -89,14 +86,8 @@ guaranteed to be compatible.
 Highlighting itself is started per-buffer in
 [lua/config/autocmds.lua](lua/config/autocmds.lua) via a `FileType` autocmd
 calling `vim.treesitter.start(buf, lang)` — `require("nvim-treesitter.configs").setup{}`
-is **gone** on the main branch and must not be called.
-
-Filetype aliases for C++ headers are registered in
-[lua/plugins/treesitter.lua](lua/plugins/treesitter.lua):
-
-```lua
-vim.treesitter.language.register("cpp", { "cpp", "hpp", "hxx", "hh", "ipp" })
-```
+is **gone** on the main branch and must not be called. No filetype aliases
+are needed for C++ headers: Neovim already maps `.hpp/.hxx/.hh/.ipp` to `cpp`.
 
 ## Diagnostics cheat sheet
 
@@ -132,8 +123,9 @@ If syntax highlighting looks broken, check in this order:
   and records nothing.
 - **Diff highlights** override Diffview groups to be background-only so the
   Treesitter foreground colors stay intact in diff splits.
-- **Sidebar explorer** is `neo-tree.nvim` — toggle with `<leader>e`
-  (revealed at current file) or `<leader>E` (cwd).
+- **Sidebar explorer** is `neo-tree.nvim` — `<leader>e` toggles it (rooted
+  at cwd, following the current file); `<leader>o` jumps between tree and
+  editor without hiding it.
 - **Theme** is VS Code Dark Modern syntax on a Gruvbox dark background.
   See the [Theme](#theme) section below and
   [lua/plugins/colorscheme.lua](lua/plugins/colorscheme.lua).
@@ -186,16 +178,16 @@ Gruvbox palette in use (background family):
 
 VS Code Dark Modern syntax tokens that survive (key examples):
 
-| group                    | hex       | role                          |
-| ------------------------ | --------- | ----------------------------- |
-| `vscYellow` `#DCDCAA`    | functions / methods           |          |
-| `vscBlueGreen` `#4EC9B0` | types / constructors / namespaces |      |
-| `vscBlue` `#569CD6`      | declarative keywords / type qualifiers |  |
-| `vscPink` `#C586C0`      | control flow (return/import/cond.)     |  |
-| `vscOrange` `#CE9178`    | strings                                 | |
-| `vscLightGreen` `#B5CEA8`| numbers / hint diagnostics              | |
-| `vscLightBlue` `#9CDCFE` | variables / properties / fields         | |
-| (override) `#a8a8a8`     | comments (italic, light grey)           | |
+| group           | hex       | role                                   |
+| --------------- | --------- | -------------------------------------- |
+| `vscYellow`     | `#DCDCAA` | functions / methods                    |
+| `vscBlueGreen`  | `#4EC9B0` | types / constructors / namespaces      |
+| `vscBlue`       | `#569CD6` | declarative keywords / type qualifiers |
+| `vscPink`       | `#C586C0` | control flow (return/import/cond.)     |
+| `vscOrange`     | `#CE9178` | strings                                |
+| `vscLightGreen` | `#B5CEA8` | numbers / hint diagnostics             |
+| `vscLightBlue`  | `#9CDCFE` | variables / properties / fields        |
+| (override)      | `#a8a8a8` | comments (italic, light grey)          |
 
 ## Source-control workflow (VS Code-style)
 
@@ -283,6 +275,16 @@ aliased onto the `gdb` adapter, so an existing `.vscode/launch.json` is often
 launchable directly — only the shared `program`/`args`/`cwd` fields carry over;
 adapter-specific keys (`MIMode`, `miDebuggerPath`, `setupCommands`, …) are
 ignored. Edits to either file take effect on the next run; no reload needed.
+
+## Rust tests (neotest)
+
+`rustaceanvim` owns the rust-analyzer client (settings still live in
+`vim.lsp.config("rust-analyzer")` in [lua/config/lsp.lua](lua/config/lsp.lua)).
+Tests run through `neotest` + `cargo-nextest`, keys under `<leader>T`
+(`Tt` nearest, `Tf` file, `Ta` all, `Td` debug in GDB, `Ts` summary);
+`]t` / `[t` jump between failed tests. See
+[lua/plugins/test.lua](lua/plugins/test.lua). If no project toolchain is on
+PATH, a nixpkgs cargo/rustc/clippy fallback from [default.nix](default.nix) is used.
 
 ## Activation
 
