@@ -85,15 +85,14 @@
           # are skipped; once every bird is taken, fall back to bird-<n>.
           () {
             local -a birds=(
-              albatross bittern bluejay bunting buzzard cardinal chickadee
-              condor cormorant crane crow cuckoo curlew dipper dove egret
-              falcon finch flamingo gannet godwit goldfinch goshawk grebe
-              heron hoopoe ibis jackdaw kestrel kingfisher kite kiwi lapwing
-              lark magpie merlin nightjar nuthatch oriole osprey owl
-              parakeet pelican penguin petrel pheasant plover puffin quail
-              raven redstart robin rook sandpiper shrike siskin skylark
-              sparrow starling stork swallow swift tern thrush toucan
-              warbler waxwing woodpecker wren
+              Narzissenschnäpper schwarzschnabelstorch Taigabussard Graureiher Japanstelze Rabenkrähe Blaumerle
+              Rauchschwalbe Seidenreiher Feldsperling Orpheusbülbül Japanseidensänger Goldammer Buchfink
+              Amsel Singdrossel Mönchsgrasmücke Kohlmeise Neuntöter Pirol Ringeltaube Mäusebussard Blaukehlchen
+              Teichrohrsänger Wachtel Buntspecht Blaumeise Haussperling Weißstorch Grauschnäpper Girlitz Kanadagans
+              Schafstelze Gelbspötter Kleiber Stieglitz Mittelsäger Drosselrohrsänger Zilpzalp Blässhuhn Haubentaucher
+              Bluthänfling Bienenfresser Silbermöwe Mittelspecht Silberreiher Gänsesäger Rotkehlchen Wacholderdrossel
+              Zaunkönig Schwanzmeise Eichelhäher Sumpfmeise Kormoran Mandarinente Sperber Schwarzspecht Waldbaumläufer
+              Kolkrabe
             )
             local -a taken=(''${(f)"$(zellij list-sessions -s 2>/dev/null)"})
             local -a free=(''${birds:|taken})
