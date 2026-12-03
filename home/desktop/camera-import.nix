@@ -358,7 +358,37 @@ let
       qsipc finish "$imported"
     '';
   };
+
+  # zsh completion. Lands in ~/.nix-profile/share/zsh/site-functions, which is
+  # already on $fpath. --since suggests the past week, but takes anything
+  # `date -d` does.
+  completion = pkgs.writeTextDir "share/zsh/site-functions/_camera-import" ''
+    #compdef camera-import
+
+    _camera_import_dates() {
+      zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS
+      local -a dates
+      local i d wd
+      dates=('today:from today on' 'yesterday:from yesterday on')
+      for i in {2..7}; do
+        strftime -s d %F $(( EPOCHSECONDS - i * 86400 ))
+        strftime -s wd %A $(( EPOCHSECONDS - i * 86400 ))
+        dates+=("$d:$wd")
+      done
+      _describe -t dates 'date (anything date -d takes)' dates
+    }
+
+    _arguments -s \
+      '(-t --today -s --since)'{-t,--today}'[only photos taken today]' \
+      '(-t --today -s --since)'{-s,--since=}'[only photos taken on or after DATE]:date:_camera_import_dates' \
+      '(-N --new-days)'{-N,--new-days}'[only photos from days with no NAS folder yet]' \
+      '(-n --dry-run)'{-n,--dry-run}'[list what would be imported, copy nothing]' \
+      '(- *)'{-h,--help}'[show help]'
+  '';
 in
 {
-  home.packages = [ camera-import ];
+  home.packages = [
+    camera-import
+    completion
+  ];
 }
