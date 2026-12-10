@@ -92,7 +92,7 @@
               Schafstelze Gelbspötter Kleiber Stieglitz Mittelsäger Drosselrohrsänger Zilpzalp Blässhuhn Haubentaucher
               Bluthänfling Bienenfresser Silbermöwe Mittelspecht Silberreiher Gänsesäger Rotkehlchen Wacholderdrossel
               Zaunkönig Schwanzmeise Eichelhäher Sumpfmeise Kormoran Mandarinente Sperber Schwarzspecht Waldbaumläufer
-              Kolkrabe
+              Kolkrabe Wintergoldhähnchen Gartenbaumläufer Höckerschwan Tannenmeise Erlenzeisig Kleinspecht
             )
             local -a taken=(''${(f)"$(zellij list-sessions -s 2>/dev/null)"})
             local -a free=(''${birds:|taken})
