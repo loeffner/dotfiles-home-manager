@@ -198,13 +198,6 @@
                   SwitchToMode "Move";
               }
           }
-          // Fallback for terminals where Alt+x doesn't arrive (e.g. Windows
-          // PowerShell over ssh): Ctrl o, then x.
-          session {
-              bind "x" {
-                  DisconnectOtherClients
-              }
-          }
       }
     '';
   };
