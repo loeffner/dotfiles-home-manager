@@ -47,6 +47,38 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "BufWritePre" }, {
   end,
 })
 
+-- Drop the placeholder [No Name] buffer once a real file is open. `vim .` makes
+-- neo-tree swap the directory buffer for an empty one; when a file replaces it
+-- in its window, wipe it — but only while it is still untouched (no name, no
+-- buftype, unmodified, a single empty line) and no window shows it.
+local function is_pristine_scratch(buf)
+  return vim.api.nvim_buf_is_valid(buf)
+    and vim.bo[buf].buflisted
+    and vim.bo[buf].buftype == ""
+    and vim.api.nvim_buf_get_name(buf) == ""
+    and not vim.bo[buf].modified
+    and vim.api.nvim_buf_line_count(buf) == 1
+    and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+    and #vim.fn.win_findbuf(buf) == 0
+end
+
+vim.api.nvim_create_autocmd("BufEnter", {
+  group = augroup("close_empty_buffer"),
+  callback = function(args)
+    if vim.bo[args.buf].buftype ~= "" or vim.api.nvim_buf_get_name(args.buf) == "" then
+      return
+    end
+    -- Deferred: deleting buffers inside BufEnter can upset the window switch.
+    vim.schedule(function()
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if buf ~= args.buf and is_pristine_scratch(buf) then
+          pcall(vim.api.nvim_buf_delete, buf, {})
+        end
+      end
+    end)
+  end,
+})
+
 -- Trim trailing whitespace on save (everywhere except markdown)
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = augroup("trim_whitespace"),
