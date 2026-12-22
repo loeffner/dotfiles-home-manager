@@ -9,7 +9,7 @@
           "leading_diamond": "\ue0b6",
           "trailing_diamond": "\ue0b4",
           "style": "diamond",
-          "template": " {{.Icon}} {{.HostName}} ",
+          "template": "{{.Icon}} {{.HostName}} ",
           "type": "os",
           "min_width": 30
         },
